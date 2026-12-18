@@ -11,7 +11,7 @@ let appStore = Env.flag("APP_STORE")
 let appStoreConditions: Settings = appStore ? .compilationConditions(["APP_STORE"]) : Settings([])
 
 let platform = Platform.iOS("26.0")
-let signing = Settings.signing(team: "5NZ4Q7NXJ4")
+let signing = Settings.set("CODE_SIGN_STYLE", "Automatic")
 /// TestFlight builds stay on 9.0.0, far above any App Store version: Apple closes a version
 /// to new uploads once the App Store approves it, and TestFlight has to keep uploading.
 /// `appStoreVersion` is the App Store version in review or next to submit; raise it for
@@ -144,7 +144,7 @@ let openCodeWidgets = ExtensionTarget(
 var openCode = AppTarget(
     "OpenCode",
     platform: platform,
-    bundleID: "ai.opencode.mobilecode",
+    bundleID: "com.felix.personalopencode.a7d39c2e",
     sources: [
         .folder(
             "OpenCode",
@@ -161,18 +161,10 @@ var openCode = AppTarget(
         runeKit.product("RuneMermaidKit"),
         runeKit.product("RuneSVGKit"),
     ] + (appStore ? [] : [scrawlKit.product()]),
-    embed: [openCodeShare, openCodeWidgets, openCodeNotifications],
+    embed: [],
     entitlements: .file(
         "OpenCode/OpenCode.entitlements",
-        asserting: [
-            appGroup.capability,
-            appKeychain.capability,
-            controlsKeychain.capability,
-            notifyKeychain.capability,
-            .associatedDomains(["applinks:opencode.ai"]),
-            .pushNotifications,
-            .communicationNotifications,
-        ]
+        asserting: []
     ),
     settings: signing
         <> versioning
@@ -180,6 +172,7 @@ var openCode = AppTarget(
         <> .appIcon("AppIcon")
         <> .bridgingHeader("OpenCode/OpenCode-Bridging-Header.h")
         <> appStoreConditions
+        <> .compilationConditions(["PERSONAL_FREE"])
         <> .set("ENABLE_DEBUG_DYLIB", false)
         <> .set("ENABLE_USER_SCRIPT_SANDBOXING", false)
         <> .set("NOTIFY_RELAY_URL", "https://opencode-notify-relay.anomalyco.workers.dev")
@@ -354,7 +347,7 @@ let openCodeTests = UnitTestTarget(
 let openCodeUITests = UITestTarget(
     "OpenCodeUITests",
     testing: openCode,
-    bundleID: "ai.opencode.mobilecode.uitests",
+    bundleID: "com.felix.personalopencode.a7d39c2e.uitests",
     sources: [
         .folder("OpenCodeUITests"),
         .generated("OpenCode/Settings/WhatsNew/WhatsNewList.generated.swift"),
@@ -397,7 +390,7 @@ let openCodeApprovalsScheme = Scheme(
 keelExport(
     Project(
         "OpenCode",
-        bundleIDPrefix: "ai.opencode",
+        bundleIDPrefix: "com.felix.personalopencode.a7d39c2e",
         defaultPlatform: platform,
         fileGroups: ["TestPlans"],
         projectSettings: Settings.set("ENABLE_DEBUG_DYLIB", false, in: .debug)
@@ -413,9 +406,6 @@ keelExport(
             <> .set("EAGER_LINKING", true, in: .debug),
         targets: [
             openCode,
-            openCodeShare,
-            openCodeNotifications,
-            openCodeWidgets,
             openCodeTests,
             openCodeUITests,
         ],

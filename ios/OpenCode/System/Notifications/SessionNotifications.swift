@@ -184,7 +184,13 @@ final class SessionNotifications {
   }()
 
   /// Whether this build can offer notifications at all.
-  nonisolated static var isAvailable: Bool { relayURL != nil && environment != nil }
+  nonisolated static var isAvailable: Bool {
+    #if PERSONAL_FREE
+    false
+    #else
+    relayURL != nil && environment != nil
+    #endif
+  }
 
   var onOpen: (@MainActor (NotificationDestination) -> Void)? {
     didSet {
@@ -267,7 +273,7 @@ final class SessionNotifications {
       _ = await authorizationTask?.value
     }
     let status = await permissionStatus()
-    if status == .enabled { UIApplication.shared.registerForRemoteNotifications() }
+    if Self.isAvailable && status == .enabled { UIApplication.shared.registerForRemoteNotifications() }
     // A prompt was answered: the badge's remembered answer is out of date.
     badgeAuthorization.refresh()
     return status

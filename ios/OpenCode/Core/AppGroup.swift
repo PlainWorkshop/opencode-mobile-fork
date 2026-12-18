@@ -6,6 +6,10 @@ nonisolated enum AppGroup {
   static let identifier = "group.ai.opencode.mobilecode"
 
   static var containerURL: URL? {
+    #if PERSONAL_FREE
+    nil
+    #else
     FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: identifier)
+    #endif
   }
 }

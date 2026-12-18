@@ -28,7 +28,16 @@ nonisolated struct ShareInboxClient: Sendable {
 nonisolated private let targetsQueue = DispatchQueue(label: "ai.opencode.share-targets", qos: .utility)
 
 nonisolated extension ShareInboxClient: DependencyKey {
+  #if PERSONAL_FREE
+  static let liveValue = Self(
+    consume: { [] },
+    publishTargets: { _ in },
+    publishCredentials: { _, _ in },
+    removeTargets: { _ in }
+  )
+  #else
   static let liveValue = Self.live(credentials: .live)
+  #endif
 
   /// One serial `queue` for every write and removal, so they land in order,
   /// and keychain reads stay off the main thread.

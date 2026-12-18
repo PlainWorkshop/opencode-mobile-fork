@@ -265,12 +265,14 @@ nonisolated private enum SystemIntegrationEffects {
   /// Brings the controls' copy in line (written on first publish too, so an
   /// upgrade fills it) and redraws the controls that name a session.
   static func updateControls(_ directory: SessionDirectory, store: ControlDirectoryStore = controlsStore) {
+    #if !PERSONAL_FREE
     let controls = directory.forControls
     guard store.load() != controls else { return }
     store.save(controls)
     for kind in OpenCodeControlKind.sessionControls {
       ControlCenter.shared.reloadControls(ofKind: kind)
     }
+    #endif
   }
 
   /// Indexes what changed and removes what left the list (a deletion, or a
